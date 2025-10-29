@@ -1,141 +1,62 @@
-import { DownloadIcon, MailIcon, StarIcon, TrashIcon } from 'lucide-react';
+import React from 'react';
+import CheckBox from './_components/Checkbox';
 import './App.css'
-import Input from './_components/Input';
-import { useState } from 'react';
 // import { FaHome } from 'react-icons/fa';
 
 function App() {
-  const [data, setData] = useState({name: '', email: ''});
-  const [singleData, setSingleData] = useState(""); 
-  const [isValid, setIsValid] = useState<{[key: string]: boolean}>({name: false, email: false});
- 
+  const [userValues, setUserValues] = React.useState<string[]>([]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setData(prevData => ({
-      ...prevData,
-      [name]: value
-    }));
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { value, checked } = event.target;
+    setUserValues((prev) =>
+      checked ? [...prev, value] : prev.filter((v) => v !== value)
+    );
+  };
+  const handleSingleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { value, checked } = event.target;
+    if (checked) {
+      console.log(`Checkbox with value "${value}" is checked.`);
+    } else {
+      console.log(`Checkbox with value "${value}" is unchecked.`);
+    }
   }
 
-  const handleSingleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSingleData(e.target.value);
-  } 
-  // console.log("Single data:", singleData);
+  // define the available job options so "Check all" can reference them
+  const jobSchedule = [
+    { label: "Full-time", value: "full-time", variant: "success", selected: false },
+    { label: "Part-time", value: "part-time", variant: "warning", selected: false },
+    { label: "Freelance", value: "freelance", variant: "danger", selected: false },
+    { label: "Internship", value: "internship", variant: "primary", selected: false },
+    { label: "Temporary", value: "temporary", variant: "neutral", selected: false },
+  ];
 
-const allTrue = Object.values(isValid).every((value) => value === true);
+  console.log("Selected values:", userValues);
+  
+  
 
-  // search
-  const handleDebouncedChange = (value: string) => {
-    console.log("Parent sees debounced value:", value);
-  };
+  
   return (
     <div className="flex flex-col gap-3 p-6 space-y-4">
+      {/* handle checked all values */}
+      <CheckBox label="Check all" onChange={(e) => {
+        const { checked } = e.target;
+        setUserValues(checked ? jobSchedule.map(job => job.value) : []);
+        jobSchedule.forEach(job => job.selected = checked);
+      }} />
+      {/* render job options */}
+      {jobSchedule.map((job) => (
+        <CheckBox
+          key={job.value}
+          label={job.label}
+          value={job.value}
+          variant={job.variant as any}
+          onChange={handleChange}
+          checked={userValues.includes(job.value)}
+        />
+      ))}
+      <CheckBox label="Accept Terms" variant="neutral" value="accept-terms" onChange={handleSingleChange} required/>
+
       
-      <Input variant="success" disabled />
-      <Input animationPreset="subtle" placeholder="Subtle" />
-      <Input animationPreset="lift" placeholder="Lift" />
-      <Input animationPreset="glow" placeholder="Grow" />
-      <Input
-        label="Email address"
-        placeholder="you@example.com"
-        type="email"
-        required
-      />
-      <Input
-        label="Email address"
-        placeholder="you@example.com"
-        type="email"
-        required
-        labelClassName="text-green-200"
-      />
-      <Input
-        label="Name"
-        placeholder="First Name"
-        type="text"
-        required
-        value={data.name}
-        name="name"
-        onChange={handleChange}
-      />
-      <Input
-        label="Email address"
-        placeholder="you@example.com"
-        type="email"
-        required
-        value={data.email}
-        name="email"
-        maxLength={20}
-        showCharacterCount={true}
-        onChange={handleChange}
-      />
-
-      <Input
-        label="Email"
-        placeholder="Email"
-        type="text"
-        required
-        name="email"
-        icon={<MailIcon size={15} />}
-        iconPosition="right"
-      />
-      <Input
-        label="Password"
-        placeholder="Password"
-        type="password"
-        required
-        name="password"
-      />
-
-      {/* Validate input */}
-      <Input
-        label="Name"
-        placeholder="Name"
-        type="text"
-        required
-        name="name"
-        patternTest={/^[a-zA-Z0-9\s]{8,}$/}
-        errorMessageText="Name is invalid. The name length must be at least 8 characters and only contain letters, numbers, spaces"
-        successMessageText="Name looks good"
-        onValidation={setIsValid}
-      />
-      <Input
-        label="Email"
-        placeholder="Email"
-        type="email"
-        required
-        name="email"
-        maxLength={30}
-        showCharacterCount={true}
-        patternTest={/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/}
-        errorMessageText="Email is invalid. Please enter a valid email address."
-        successMessageText="Email looks good"
-        onValidation={setIsValid}
-      />
-
-      {/* Custom placeholder */}
-      <Input
-        label="Name"
-        customPlaceholder="Name"
-        type="text"
-        required
-        icon={<MailIcon size={15} />}
-        iconPosition="left"
-      />
-
-      {/* debounce input: */}
-      <Input
-        variant="success"
-        size={50}
-        width="fit"
-        value={singleData}
-        onChange={handleSingleChange}
-        onDebouncedChange={handleDebouncedChange}
-        debounceMs={500}
-      />
-
-    
-
     </div>
   );
 }

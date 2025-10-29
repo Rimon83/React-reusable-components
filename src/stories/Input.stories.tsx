@@ -252,7 +252,7 @@ export const InteractiveDemo: Story = {
         type="password"
         icon={<LockIcon size={15}/>}
         iconPosition="left"
-        showPasswordToggle
+        showPasswordToggle={true}
         placeholder="Enter your password"
         animationPreset="subtle"
       />
